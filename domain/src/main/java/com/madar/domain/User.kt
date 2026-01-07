@@ -1,6 +1,6 @@
-package com.madar.domain.model
+package com.madar.domain
 
-import com.madar.domain.model.enums.Gender
+import com.madar.domain.enums.Gender
 
 data class User(
     val name: String,

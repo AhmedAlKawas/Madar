@@ -1,4 +1,4 @@
-package com.madar.domain.model.enums
+package com.madar.domain.enums
 
 enum class Gender {
 
