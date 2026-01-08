@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.madar.data.local.dao.UserDao
 import com.madar.data.local.db.AppDatabase
-import com.madar.madar.utils.Constants.DATABASE_NAME
+import com.madar.domain.utils.Constants.DATABASE_NAME
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

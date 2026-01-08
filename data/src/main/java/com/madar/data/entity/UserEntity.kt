@@ -4,8 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.madar.domain.enums.Gender
+import com.madar.domain.utils.Constants.USER_TABLE_NAME
 
-@Entity
+@Entity(tableName = USER_TABLE_NAME)
 data class UserEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     @ColumnInfo(name = "name") val name: String,

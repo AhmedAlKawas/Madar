@@ -8,7 +8,7 @@ import com.madar.data.entity.UserEntity
 @Dao
 interface UserDao {
 
-    @Query("Select * From UserEntity")
+    @Query("Select * From users_table")
     suspend fun getAllUsers(): List<UserEntity>
 
     @Insert
