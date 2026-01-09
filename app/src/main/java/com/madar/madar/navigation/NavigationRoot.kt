@@ -7,7 +7,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.madar.madar.screens.input_screen.InputScreen
+import com.madar.madar.ui.screens.display_screen.DisplayScreen
+import com.madar.madar.ui.screens.input_screen.InputScreen
 
 @Composable
 fun NavigationRoot(modifier: Modifier = Modifier) {
@@ -23,7 +24,13 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
         ),
         entryProvider = entryProvider {
             entry<Route.InputScreen> {
-                InputScreen()
+                InputScreen(onNavigateToDisplay = {
+                    backStack.removeLastOrNull()
+                    backStack.add(Route.DisplayScreen)
+                })
+            }
+            entry<Route.DisplayScreen> {
+                DisplayScreen()
             }
         }
     )

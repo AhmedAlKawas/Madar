@@ -9,4 +9,7 @@ sealed interface Route : NavKey {
     @Serializable
     data object InputScreen : Route
 
+    @Serializable
+    data object DisplayScreen : Route
+
 }

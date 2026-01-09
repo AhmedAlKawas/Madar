@@ -6,9 +6,14 @@ import javax.inject.Inject
 
 class InsertUser @Inject constructor(private val repository: UserRepository) {
 
-    suspend operator fun invoke(user: User) {
+    suspend operator fun invoke(user: User): Result<Unit> {
 
-        repository.insertUser(user)
+        return try {
+            repository.insertUser(user)
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
 
     }
 
