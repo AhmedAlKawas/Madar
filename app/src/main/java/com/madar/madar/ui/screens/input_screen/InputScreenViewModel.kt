@@ -62,6 +62,7 @@ class InputScreenViewModel @Inject constructor(private val insertUserUseCase: In
             )
 
             if (result.isSuccess) {
+                clearFields()
                 _eventsFlow.emit(InputScreenEvents.UserSavedSuccessfully)
             } else {
                 _eventsFlow.emit(InputScreenEvents.UserSavingFailed)
@@ -69,6 +70,13 @@ class InputScreenViewModel @Inject constructor(private val insertUserUseCase: In
 
         }
 
+    }
+
+    private fun clearFields() {
+        _name.value = ""
+        _age.value = ""
+        _jobTitle.value = ""
+        _gender.value = Gender.MALE
     }
 
 }

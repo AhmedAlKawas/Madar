@@ -25,7 +25,6 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
         entryProvider = entryProvider {
             entry<Route.InputScreen> {
                 InputScreen(onNavigateToDisplay = {
-                    backStack.removeLastOrNull()
                     backStack.add(Route.DisplayScreen)
                 })
             }
