@@ -6,4 +6,8 @@ sealed interface InputScreenEvents {
 
     data object UserSavingFailed : InputScreenEvents
 
+    data class ValidationError(val field: FieldType, val error: String) : InputScreenEvents
+
 }
+
+enum class FieldType { NAME, AGE, JOB_TITLE }

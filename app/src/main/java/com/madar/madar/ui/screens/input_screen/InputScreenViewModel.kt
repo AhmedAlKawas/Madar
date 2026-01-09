@@ -52,24 +52,62 @@ class InputScreenViewModel @Inject constructor(private val insertUserUseCase: In
 
         viewModelScope.launch {
 
-            val result = insertUserUseCase(
-                User(
-                    name = _name.value,
-                    age = _age.value.toIntOrNull() ?: 0,
-                    jobTitle = _jobTitle.value,
-                    gender = _gender.value
+            if (isUserValid()) {
+                val result = insertUserUseCase(
+                    User(
+                        name = _name.value,
+                        age = _age.value.toIntOrNull() ?: 0,
+                        jobTitle = _jobTitle.value,
+                        gender = _gender.value
+                    )
                 )
-            )
 
-            if (result.isSuccess) {
-                clearFields()
-                _eventsFlow.emit(InputScreenEvents.UserSavedSuccessfully)
-            } else {
-                _eventsFlow.emit(InputScreenEvents.UserSavingFailed)
+                if (result.isSuccess) {
+                    clearFields()
+                    _eventsFlow.emit(InputScreenEvents.UserSavedSuccessfully)
+                } else {
+                    _eventsFlow.emit(InputScreenEvents.UserSavingFailed)
+                }
             }
 
         }
 
+    }
+
+    private suspend fun isUserValid(): Boolean {
+        when {
+            _name.value.trim().length < 3 -> {
+                _eventsFlow.emit(
+                    InputScreenEvents.ValidationError(
+                        FieldType.NAME,
+                        "Name is too short"
+                    )
+                )
+                return false
+            }
+
+            _age.value.toIntOrNull() == null || _age.value.toIntOrNull() !in 5..100 -> {
+                _eventsFlow.emit(
+                    InputScreenEvents.ValidationError(
+                        FieldType.AGE,
+                        "Enter an age between 5 and 100"
+                    )
+                )
+                return false
+            }
+
+            _jobTitle.value.trim().length > 100 -> {
+                _eventsFlow.emit(
+                    InputScreenEvents.ValidationError(
+                        FieldType.JOB_TITLE,
+                        "Job title is too long"
+                    )
+                )
+                return false
+            }
+
+            else -> return true
+        }
     }
 
     private fun clearFields() {

@@ -21,7 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,6 +46,10 @@ fun InputScreen(
 
     val snackBarHostState = remember { SnackbarHostState() }
 
+    var nameError by remember { mutableStateOf<String?>(null) }
+    var ageError by remember { mutableStateOf<String?>(null) }
+    var jobError by remember { mutableStateOf<String?>(null) }
+
     LaunchedEffect(Unit) {
         viewModel.eventsFlow.collectLatest { event ->
             when (event) {
@@ -54,17 +60,28 @@ fun InputScreen(
                 is InputScreenEvents.UserSavingFailed -> {
                     snackBarHostState.showSnackbar("User saving failed")
                 }
+
+                is InputScreenEvents.ValidationError -> {
+
+                    when (event.field) {
+                        FieldType.NAME -> nameError = event.error
+                        FieldType.AGE -> ageError = event.error
+                        FieldType.JOB_TITLE -> jobError = event.error
+                    }
+
+                }
             }
         }
     }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackBarHostState) }
-    ) {
+    ) { paddingValues ->
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(paddingValues)
+                .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -73,24 +90,39 @@ fun InputScreen(
 
             OutlinedTextField(
                 value = name,
-                onValueChange = { viewModel.onNameChange(it) },
+                onValueChange = {
+                    viewModel.onNameChange(it)
+                    if (nameError != null) nameError = null // Clear error as user types
+                },
                 label = { Text("Name") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isError = nameError != null,
+                supportingText = { nameError?.let { Text(it) } }
             )
 
             OutlinedTextField(
                 value = age,
-                onValueChange = { viewModel.onAgeChange(it) },
+                onValueChange = {
+                    viewModel.onAgeChange(it)
+                    if (ageError != null) ageError = null // Clear error as user types
+                },
                 label = { Text("Age") },
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                isError = ageError != null,
+                supportingText = { ageError?.let { Text(it) } }
             )
 
             OutlinedTextField(
                 value = jobTitle,
-                onValueChange = { viewModel.onJobTitleChange(it) },
+                onValueChange = {
+                    viewModel.onJobTitleChange(it)
+                    if (jobError != null) jobError = null // Clear error as user types
+                },
                 label = { Text("Job Title") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isError = jobError != null,
+                supportingText = { jobError?.let { Text(it) } }
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -107,7 +139,7 @@ fun InputScreen(
             Button(
                 onClick = { viewModel.saveUser() },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = name.isNotBlank() && age.isNotBlank()
+                enabled = name.isNotBlank() && age.isNotBlank() && jobTitle.isNotBlank()
             ) {
                 Text("Save User")
             }
